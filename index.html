@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8ed">
+<title>Daniela’s Playgarden</title>
+<style>
+:root{color-scheme:light;--ink:#233949;--paper:#fff8ed;--forest:#285749;--accent:#dbefca;font-family:"Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);min-height:100svh}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #2755a3;outline-offset:4px}
+.shell{max-width:1100px;margin:auto;padding:20px clamp(16px,4vw,48px) 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{font-weight:900;color:var(--forest);display:flex;align-items:center;gap:9px}
+.brand span{display:grid;place-items:center;width:40px;height:40px;background:#e2efd4;border-radius:15px;font-size:22px}
+.settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.language,.sound{border:1px solid #e3dbc9;border-radius:100px;background:#fffdf9;min-height:48px;padding:0 14px;font-weight:800;white-space:nowrap}
+.language{appearance:none;font:inherit;font-weight:800;color:inherit;padding-right:33px;background:#fffdf9}.language-picker{position:relative}.language-picker::after{content:"";position:absolute;width:7px;height:7px;right:15px;top:18px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);pointer-events:none}.audio-status{margin:9px 0 0;font-size:.9rem;font-weight:700;color:#375e46}
+.banner{position:relative;isolation:isolate;overflow:hidden;background:#dbedce;border:1px solid #cadfba;min-height:176px;border-radius:32px;display:flex;align-items:center;padding:24px clamp(22px,5vw,52px);margin-bottom:20px}
+.banner::before,.banner::after{content:"";position:absolute;z-index:-1;background:#c7e3b3;border-radius:50%;width:350px;height:160px;right:-75px;bottom:-102px}
+.banner::after{background:#e9f4dc;right:130px;bottom:-133px}
+h1{margin:0;color:#244a3b;letter-spacing:-.055em;line-height:.98;font-size:clamp(2.25rem,6.5vw,4.85rem);font-weight:1000}
+.banner p{margin:12px 0 0;font-weight:700;color:#375e46}
+.garden{margin-left:auto;text-align:center;min-width:28%;font-size:clamp(3rem,10vw,7.6rem);line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 9px 0 #36684622);user-select:none}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;border:1px solid #e7ddcd;border-radius:19px;background:#fffdf8;font-weight:900;font-size:clamp(.9rem,2.6vw,1.15rem)}
+.tab span[aria-hidden]{font-size:1.35em;line-height:1}
+.tab[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest);box-shadow:0 3px #173c31}
+.stage{border:1px solid #ebe1d0;border-radius:30px;background:#fffdfa;padding:clamp(12px,2.6vw,24px)}
+.stage-head,.controls{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{margin:0;font-size:clamp(1.15rem,3vw,1.68rem);letter-spacing:-.025em}
+.progress{font-size:.9rem;font-weight:800;color:#526559;background:#edf1e8;border-radius:25px;padding:7px 12px;white-space:nowrap}
+.grid{margin:14px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px)}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:clamp(126px,22vw,218px);padding:12px 4px;border:1px solid #20302321;border-bottom:5px solid #20302321;border-radius:clamp(16px,3vw,25px);background:var(--tile);user-select:none}
+.card:active{transform:translateY(2px)}
+.card.playing{animation:bounce .4s ease both}
+@keyframes bounce{35%{transform:scale(.94)}70%{transform:scale(1.035)}}
+.figure{display:grid;place-items:center;min-height:1.05em;font-size:clamp(2.65rem,9.5vw,6.6rem);line-height:1.08;font-weight:1000;letter-spacing:-.08em;color:#254a40}
+.word{font-weight:900;font-size:clamp(.85rem,2.8vw,1.35rem);text-align:center}
+.splotch{border-radius:46% 54% 42% 58% / 55% 39% 61% 45%;width:.86em;height:.82em;background:var(--swatch);box-shadow:inset -5px -7px #00000016}
+.nav-button{min-height:50px;border-radius:16px;border:1px solid #e6dece;background:#f8f4eb;padding:0 15px;font-weight:900}
+.nav-button:last-child{background:#dfedce;border-color:#d1e2bc}
+.nav-button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){header{flex-wrap:wrap}.settings{justify-content:flex-start}.language,.sound{min-height:44px}.shell{padding-top:12px}.banner{min-height:140px;border-radius:25px;padding:18px;margin-bottom:14px}.garden{min-width:0}.tab{gap:4px;min-height:53px}.tab span[aria-hidden]{font-size:1.1em}.stage{border-radius:23px}}
+@media(max-width:330px){.garden{display:none}.tab span[aria-hidden]{display:none}}
+@media(prefers-reduced-motion:reduce){.card.playing{animation:none;box-shadow:inset 0 0 0 3px #285749}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div class="brand"><span aria-hidden="true">🌱</span> Little Learning Garden</div>
+    <div class="settings">
+      <div class="language-picker">
+        <select class="language" id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="cs" lang="cs">Čeština</option>
+          <option value="tl" lang="tl">Tagalog</option>
+        </select>
+      </div>
+      <button class="sound" id="sound" type="button" aria-label="Sound" aria-pressed="true">🔊 Sound on</button>
+    </div>
+  </header>
+  <section class="banner" aria-labelledby="title">
+    <div><h1 id="title">Daniela’s<br>Playgarden</h1><p id="instruction">Tap a card to hear it.</p><p id="audio-status" class="audio-status" role="status" hidden></p></div>
+    <div class="garden" aria-hidden="true">🐝</div>
+  </section>
+  <nav aria-label="Activities">
+    <button class="tab" type="button" data-mode="letters" aria-pressed="true"><span aria-hidden="true">🔤</span> <span class="tab-label">Alphabet</span></button>
+    <button class="tab" type="button" data-mode="colors" aria-pressed="false"><span aria-hidden="true">🎨</span> <span class="tab-label">Colors</span></button>
+    <button class="tab" type="button" data-mode="animals" aria-pressed="false"><span aria-hidden="true">🐾</span> <span class="tab-label">Animals</span></button>
+  </nav>
+  <section class="stage" aria-labelledby="activity">
+    <div class="stage-head"><h2 id="activity"></h2><span id="progress" class="progress" aria-live="polite"></span></div>
+    <div id="cards" class="grid"></div>
+    <div class="controls">
+      <button type="button" class="nav-button" id="previous">‹ Back</button>
+      <button type="button" class="nav-button" id="next">Next ›</button>
+    </div>
+  </section>
+</main>
+<script src="languages.js"></script>
+<script>
+const modes = ["letters", "colors", "animals"];
+const swatches = ["#ef4748","#ffd33c","#4b82ed","#44a85c","#ff922f","#9b61da","#f47fae","#995a39","#293039"];
+const animalIcons = ["🐱","🐶","🐮","🦆","🐷","🐑","🦁","🐵","🐘","🐰","🐢","🐧"];
+const activities = Object.fromEntries(Object.entries(languages).map(([key, text]) => [key, {
+  letters: text.letters.split("|").map(entry => {
+    const [figure, label, icon] = entry.split(":");
+    return {figure, label, icon, say:text.letterSpeech(figure, label)};
+  }),
+  colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], say:label})),
+  animals: text.animals.split("|").map((entry, index) => {
+    const [label, sound] = entry.split(":");
+    return {label, figure:animalIcons[index], say:[label, sound].filter(Boolean).join(". ")};
+  })
+}]));
+const palette = ["#ffe7b6","#dceecb","#eeddfa","#d8ebfc","#ffdce4","#ffebc8"];
+const cards = document.querySelector("#cards");
+const activity = document.querySelector("#activity");
+const progress = document.querySelector("#progress");
+const previous = document.querySelector("#previous");
+const next = document.querySelector("#next");
+const sound = document.querySelector("#sound");
+const tabs = document.querySelectorAll(".tab");
+const speech = window.speechSynthesis;
+const audio = new Audio();
+let playback = 0;
+const picker = document.querySelector("#language");
+const audioStatus = document.querySelector("#audio-status");
+let language = "en";
+try {
+  const saved = localStorage.getItem("playgarden-language");
+  if (Object.hasOwn(languages, saved)) language = saved;
+} catch {}
+let mode = "letters";
+let page = 0;
+let muted = false;
+const pageSize = 6;
+
+function stopAudio() {
+  playback += 1;
+  audio.pause();
+  speech?.cancel();
+}
+
+function speak(words, clip) {
+  if (muted) return;
+  stopAudio();
+  audioStatus.hidden = true;
+  const request = playback;
+  const url = new URL("audio/" + language + "/" + clip + ".mp3", document.baseURI);
+  audio.src = url.href;
+  audio.play().catch(error => {
+    if (error.name !== "AbortError" && request === playback) speakWithDevice(words);
+  });
+}
+
+function speakWithDevice(words) {
+  const {locale, unavailable} = languages[language];
+  const voiceCodes = language === "tl" ? ["fil", "tl"] : [locale.split("-")[0]];
+  const voices = speech?.getVoices() ?? [];
+  const voice = voices.find(candidate => candidate.lang.toLowerCase() === locale.toLowerCase())
+    ?? voices.find(candidate => voiceCodes.includes(candidate.lang.toLowerCase().split(/[-_]/)[0]));
+  if (!speech || typeof SpeechSynthesisUtterance !== "function" || (voices.length && !voice)) {
+    audioStatus.textContent = unavailable;
+    audioStatus.hidden = false;
+    return;
+  }
+  speech.cancel();
+  const phrase = new SpeechSynthesisUtterance(words);
+  phrase.lang = voice?.lang ?? locale;
+  if (voice) phrase.voice = voice;
+  phrase.rate = 0.85;
+  phrase.onerror = event => {
+    if (["canceled", "interrupted"].includes(event.error)) return;
+    audioStatus.textContent = unavailable;
+    audioStatus.hidden = false;
+  };
+  audioStatus.hidden = true;
+  speech.speak(phrase);
+}
+
+function render() {
+  const text = languages[language];
+  const items = activities[language][mode];
+  const total = Math.ceil(items.length / pageSize);
+  activity.textContent = text.titles[modes.indexOf(mode)];
+  progress.textContent = text.page(page + 1, total);
+  previous.textContent = text.back;
+  next.textContent = text.next;
+  previous.disabled = page === 0;
+  next.disabled = page === total - 1;
+  tabs.forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.mode === mode)));
+  cards.replaceChildren(...items.slice(page * pageSize, (page + 1) * pageSize).map((item,index) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "card";
+    tile.style.setProperty("--tile", palette[index]);
+    tile.setAttribute("aria-label", item.say);
+    const figure = document.createElement("span");
+    figure.className = "figure";
+    figure.setAttribute("aria-hidden","true");
+    if (item.swatch) {
+      const splotch = document.createElement("span");
+      splotch.className = "splotch";
+      splotch.style.setProperty("--swatch", item.swatch);
+      figure.append(splotch);
+    } else {
+      figure.textContent = item.figure;
+    }
+    const word = document.createElement("span");
+    word.className = "word";
+    word.textContent = item.icon ? item.icon + " " + item.label : item.label;
+    tile.append(figure, word);
+    tile.addEventListener("click", () => {
+      tile.classList.remove("playing");
+      void tile.offsetWidth;
+      tile.classList.add("playing");
+      speak(item.say, mode + "-" + (page * pageSize + index));
+    });
+    return tile;
+  }));
+}
+
+function changePage(direction) {
+  stopAudio();
+  page += direction;
+  render();
+  if (document.activeElement === document.body) {
+    (direction > 0 ? previous : next).focus();
+  }
+}
+
+tabs.forEach(tab => tab.addEventListener("click", () => {
+  if (mode === tab.dataset.mode) return;
+  stopAudio();
+  mode = tab.dataset.mode;
+  page = 0;
+  render();
+}));
+previous.addEventListener("click", () => changePage(-1));
+next.addEventListener("click", () => changePage(1));
+
+function renderSound() {
+  const text = languages[language];
+  sound.setAttribute("aria-label", text.sound);
+  sound.setAttribute("aria-pressed", String(!muted));
+  sound.textContent = muted ? "🔇 " + text.off : "🔊 " + text.on;
+}
+
+function renderLanguage() {
+  const text = languages[language];
+  document.documentElement.lang = language;
+  picker.value = language;
+  document.querySelector("#instruction").textContent = text.instruction;
+  tabs.forEach((tab, index) => {
+    tab.querySelector(".tab-label").textContent = text.tabs[index];
+  });
+  audioStatus.hidden = true;
+  renderSound();
+  render();
+}
+
+picker.addEventListener("change", () => {
+  stopAudio();
+  language = picker.value;
+  page = 0;
+  try {
+    localStorage.setItem("playgarden-language", language);
+  } catch {}
+  renderLanguage();
+});
+
+sound.addEventListener("click", () => {
+  muted = !muted;
+  renderSound();
+  if (muted) {
+    stopAudio();
+    audioStatus.hidden = true;
+  } else speak(languages[language].on, "on");
+});
+renderLanguage();
+</script>
+</body>
+</html>
