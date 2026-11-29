@@ -104,26 +104,58 @@ h1 {
 .garden {
   position: relative;
   display: grid;
-  flex: 0 0 clamp(74px, 28%, 245px);
+  flex: 0 0 clamp(90px, 34%, 310px);
   place-items: center;
   min-height: 115px;
   margin-left: auto;
   user-select: none;
 }
-.butterfly {
-  display: inline-block;
-  font-size: clamp(3.15rem, 11vw, 8rem);
-  line-height: 1;
-  filter: drop-shadow(0 7px 0 #63339926);
-  animation: flutter 2.9s ease-in-out 1;
+.garden-gutters {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
 }
-.bloom, .sparkle { position: absolute; line-height: 1; font-size: clamp(1rem, 4vw, 3rem); }
-.bloom { right: 0; bottom: 3%; transform: rotate(14deg); }
-.sparkle { left: 4%; top: 3%; }
-@keyframes flutter {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  30% { transform: translateY(-12px) rotate(-12deg); }
-  65% { transform: translateY(-5px) rotate(8deg); }
+.garden-insect {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  font-size: var(--size);
+  line-height: 1;
+  pointer-events: none;
+}
+.wing {
+  filter: hue-rotate(var(--hue)) saturate(1.27) drop-shadow(0 3px 0 #5a2e8530);
+  animation: garden-fly var(--speed) ease-in-out var(--delay) infinite;
+}
+.ladybug {
+  filter: drop-shadow(0 2px 0 #5a2e8530);
+  animation: garden-crawl var(--speed) ease-in-out var(--delay) infinite;
+}
+.garden-paused .garden-insect, body:has(.spotlight[open]) .garden-insect {
+  animation-play-state: paused;
+}
+@keyframes garden-fly {
+  0%, 100% { transform: translate(0) rotate(-12deg) scaleX(1); }
+  20% { transform: translate(var(--dx), calc(var(--dy) * -.52)) rotate(15deg) scaleX(.82); }
+  45% { transform: translate(calc(var(--dx) * .65), var(--dy)) rotate(6deg) scaleX(1); }
+  67% { transform: translate(calc(var(--dx) * -.65), calc(var(--dy) * .36)) rotate(-18deg) scaleX(.86); }
+  85% { transform: translate(calc(var(--dx) * -.32), calc(var(--dy) * -.55)) rotate(-8deg) scaleX(1); }
+}
+@keyframes garden-crawl {
+  0%, 100% { transform: translate(0) rotate(-24deg); }
+  24% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .4)) rotate(12deg); }
+  49% { transform: translate(var(--dx), var(--dy)) rotate(38deg); }
+  73% { transform: translate(calc(var(--dx) * .45), calc(var(--dy) * -.5)) rotate(-12deg); }
+}
+@media (min-width: 1260px) { .garden-gutters { display: block; } }
+@media (max-width: 520px) {
+  .garden { flex-basis: clamp(76px, 32%, 140px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-insect { animation: none; }
+  .motion-toggle { display: none; }
 }
 
 nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
@@ -246,7 +278,7 @@ h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.7rem); font-weight: 1000; line-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .butterfly, .card.playing .motion-picture { animation: none; }
+  .card.playing .motion-picture { animation: none; }
   .card:focus { box-shadow: inset 0 0 0 3px var(--purple); }
 }
 
@@ -465,3 +497,23 @@ body:has(.spotlight[open]) { overflow: hidden; }
   font-size: .9rem;
 }
 .audio-credits a { color: var(--deep-purple); }
+
+.audio-credits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.motion-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--outline);
+  border-radius: 100px;
+  background: #fffaff;
+  font-weight: 900;
+}
+.motion-toggle[aria-pressed="true"] {
+  background: var(--purple);
+  color: white;
+}

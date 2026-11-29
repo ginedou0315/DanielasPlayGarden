@@ -8,6 +8,14 @@
 <link rel="stylesheet" href="playgarden.css">
 </head>
 <body>
+<div class="garden-gutters" aria-hidden="true">
+  <span class="garden-insect wing" style="--x:4%;--y:18%;--size:2.6rem;--hue:85deg;--dx:23px;--dy:58px;--speed:11s;--delay:-2s">🦋</span>
+  <span class="garden-insect wing" style="--x:5%;--y:53%;--size:1.8rem;--hue:140deg;--dx:-22px;--dy:42px;--speed:9s;--delay:-6s">🦋</span>
+  <span class="garden-insect wing" style="--x:95%;--y:25%;--size:2.4rem;--hue:300deg;--dx:-25px;--dy:68px;--speed:12s;--delay:-7s">🦋</span>
+  <span class="garden-insect wing" style="--x:96%;--y:66%;--size:1.8rem;--hue:45deg;--dx:-20px;--dy:41px;--speed:10s;--delay:-4s">🦋</span>
+  <span class="garden-insect ladybug" style="--x:5%;--y:82%;--size:1.7rem;--dx:27px;--dy:-23px;--speed:12s;--delay:-6s">🐞</span>
+  <span class="garden-insect ladybug" style="--x:95%;--y:85%;--size:1.7rem;--dx:-28px;--dy:24px;--speed:13s;--delay:-3s">🐞</span>
+</div>
 <main class="shell">
   <header>
     <div class="brand"><span aria-hidden="true">🌸</span> Little Learning Garden</div>
@@ -26,9 +34,15 @@
   <section class="banner" aria-labelledby="title">
     <div><h1 id="title">Daniela’s<br>Playgarden</h1><p id="instruction">Tap a card to hear it.</p><p id="audio-status" class="audio-status" role="status" hidden></p></div>
     <div class="garden" aria-hidden="true">
-      <span class="sparkle">✨</span>
-      <span class="butterfly">🦋</span>
-      <span class="bloom">🌸</span>
+      <span class="garden-insect wing" style="--x:54%;--y:46%;--size:clamp(2.3rem,8vw,6.8rem);--hue:330deg;--dx:18px;--dy:21px;--speed:7s;--delay:-2s">🦋</span>
+      <span class="garden-insect wing" style="--x:13%;--y:24%;--size:clamp(.95rem,3.8vw,3rem);--hue:97deg;--dx:10px;--dy:14px;--speed:6s;--delay:-4s">🦋</span>
+      <span class="garden-insect wing" style="--x:83%;--y:18%;--size:clamp(.9rem,3.2vw,2.8rem);--hue:148deg;--dx:-13px;--dy:11px;--speed:8s;--delay:-6s">🦋</span>
+      <span class="garden-insect wing" style="--x:19%;--y:62%;--size:clamp(1rem,3.8vw,3.2rem);--hue:48deg;--dx:11px;--dy:19px;--speed:7.5s;--delay:-5s">🦋</span>
+      <span class="garden-insect wing" style="--x:86%;--y:66%;--size:clamp(.85rem,3vw,2.6rem);--hue:265deg;--dx:-12px;--dy:12px;--speed:8.5s;--delay:-3s">🦋</span>
+      <span class="garden-insect wing" style="--x:48%;--y:12%;--size:clamp(.72rem,2.5vw,1.9rem);--hue:202deg;--dx:9px;--dy:10px;--speed:6.5s;--delay:-1s">🦋</span>
+      <span class="garden-insect ladybug" style="--x:26%;--y:91%;--size:clamp(.75rem,2.8vw,2.05rem);--dx:12px;--dy:-4px;--speed:8s;--delay:-2s">🐞</span>
+      <span class="garden-insect ladybug" style="--x:75%;--y:88%;--size:clamp(.8rem,2.7vw,2rem);--dx:17px;--dy:5px;--speed:9s;--delay:-6s">🐞</span>
+      <span class="garden-insect bloom" style="--x:49%;--y:94%;--size:clamp(.85rem,3vw,2.3rem)">🌸</span>
     </div>
   </section>
   <nav aria-label="Activities">
@@ -45,7 +59,10 @@
       <button type="button" class="nav-button" id="next">Next ›</button>
     </div>
   </section>
-  <footer class="audio-credits"><a href="audio-credits.html" id="audio-credits">Animal sound credits</a></footer>
+  <footer class="audio-credits">
+    <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause garden motion</button>
+    <a href="audio-credits.html" id="audio-credits">Animal sound credits</a>
+  </footer>
 </main>
 <dialog class="spotlight" id="spotlight" aria-label="Play card">
   <div class="spotlight-controls">
@@ -107,6 +124,8 @@ const spotlightCard = document.querySelector("#spotlight-card");
 const spotlightClose = document.querySelector("#spotlight-close");
 const spotlightStatus = document.querySelector("#spotlight-status");
 const audioStatus = document.querySelector("#audio-status");
+const motionToggle = document.querySelector("#motion-toggle");
+let gardenPaused = false;
 let selectedCard = null;
 let spotlightTimer;
 const returnDuration = 450;
@@ -326,6 +345,17 @@ function renderSound() {
   sound.textContent = muted ? "🔇 " + text.off : "🔊 " + text.on;
 }
 
+function renderGardenMotion() {
+  document.body.classList.toggle("garden-paused", gardenPaused);
+  motionToggle.setAttribute("aria-pressed", String(gardenPaused));
+  motionToggle.textContent = languages[language].pauseGarden;
+}
+
+motionToggle.addEventListener("click", () => {
+  gardenPaused = !gardenPaused;
+  renderGardenMotion();
+});
+
 function renderLanguage() {
   const text = languages[language];
   document.documentElement.lang = language;
@@ -337,6 +367,7 @@ function renderLanguage() {
   });
   audioStatus.hidden = true;
   renderSound();
+  renderGardenMotion();
   render();
 }
 
