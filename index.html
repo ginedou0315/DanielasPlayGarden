@@ -109,7 +109,9 @@ const spotlightStatus = document.querySelector("#spotlight-status");
 const audioStatus = document.querySelector("#audio-status");
 let selectedCard = null;
 let spotlightTimer;
-const spotlightDuration = 3000;
+const returnDuration = 450;
+const defaultHoldDuration = 3000 - returnDuration;
+const audioTimeout = 12000;
 let language = "en";
 try {
   const saved = localStorage.getItem("playgarden-language");
@@ -123,6 +125,7 @@ const pageSize = 6;
 function stopAudio() {
   playback += 1;
   audio.onended = null;
+  audio.onerror = null;
   audio.pause();
   speech?.cancel();
 }
@@ -138,13 +141,23 @@ function speak(words, clip, call) {
   if (call) {
     audio.onended = () => {
       if (request !== playback) return;
-      audio.onended = null;
+      const finish = () => {
+        if (request === playback) returnSpotlight();
+      };
+      audio.onended = finish;
+      audio.onerror = finish;
       audio.src = new URL("audio/calls/" + call + ".mp3", document.baseURI).href;
-      audio.play().catch(() => {});
+      audio.play().catch(finish);
     };
   }
   audio.play().catch(error => {
-    if (error.name !== "AbortError" && request === playback) speakWithDevice(words);
+    if (error.name === "AbortError" || request !== playback) return;
+    audio.onended = null;
+    speakWithDevice(words);
+    if (call) {
+      clearTimeout(spotlightTimer);
+      spotlightTimer = setTimeout(returnSpotlight, defaultHoldDuration);
+    }
   });
 }
 
@@ -174,8 +187,19 @@ function speakWithDevice(words) {
   speech.speak(phrase);
 }
 
+function returnSpotlight() {
+  if (!spotlight.open || spotlight.classList.contains("returning")) return;
+  clearTimeout(spotlightTimer);
+  stopAudio();
+  spotlight.classList.add("returning");
+  spotlightTimer = setTimeout(() => spotlight.close(), returnDuration);
+}
+
 function replaySpotlight() {
-  if (!spotlight.open || !selectedCard) return;
+  if (!spotlight.open || !selectedCard || spotlight.classList.contains("returning")) return;
+  clearTimeout(spotlightTimer);
+  const holdDuration = selectedCard.call && !muted ? audioTimeout : defaultHoldDuration;
+  spotlightTimer = setTimeout(returnSpotlight, holdDuration);
   spotlightCard.classList.remove("playing");
   void spotlightCard.offsetWidth;
   spotlightCard.classList.add("playing");
@@ -193,20 +217,16 @@ function openSpotlight(tile, item, index) {
   spotlightClose.textContent = "✕ " + languages[language].close;
   spotlightStatus.hidden = true;
   const origin = tile.getBoundingClientRect();
-  spotlight.classList.remove("popping");
-  spotlight.returnValue = "";
+  spotlight.classList.remove("popping", "returning");
   spotlight.showModal();
   const expanded = spotlightCard.getBoundingClientRect();
   const offsetX = origin.left + origin.width / 2 - expanded.left - expanded.width / 2;
   const offsetY = origin.top + origin.height / 2 - expanded.top - expanded.height / 2;
   const scale = Math.min(origin.width / expanded.width, origin.height / expanded.height);
   spotlight.style.setProperty("--card-origin", `translate(${offsetX}px, ${offsetY}px) scale(${scale})`);
-  spotlight.style.setProperty("--pop-duration", spotlightDuration + "ms");
+  spotlight.style.setProperty("--return-duration", returnDuration + "ms");
   spotlight.classList.add("popping");
   replaySpotlight();
-
-  clearTimeout(spotlightTimer);
-  spotlightTimer = setTimeout(() => spotlight.close("automatic"), spotlightDuration);
 }
 
 spotlightCard.addEventListener("click", replaySpotlight);
@@ -214,8 +234,8 @@ spotlightClose.addEventListener("click", () => spotlight.close());
 spotlight.addEventListener("close", () => {
   if (spotlight.open) return;
   clearTimeout(spotlightTimer);
-  spotlight.classList.remove("popping");
-  if (spotlight.returnValue !== "automatic" || !selectedCard?.call) stopAudio();
+  spotlight.classList.remove("popping", "returning");
+  stopAudio();
   spotlightCard.classList.remove("playing");
   selectedCard?.tile.focus();
   selectedCard = null;

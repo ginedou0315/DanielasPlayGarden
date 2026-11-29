@@ -417,19 +417,27 @@ body:has(.spotlight[open]) { overflow: hidden; }
   filter: drop-shadow(0 0 8px #fff);
 }
 .spotlight-card.playing::before { animation: spotlight-glow 1.5s ease-out; }
-.spotlight.popping .spotlight-card { animation: spotlight-pop var(--pop-duration) ease-in-out both; }
+.spotlight.popping .spotlight-card { animation: spotlight-grow .36s ease-out both; }
 .spotlight.popping::before, .spotlight.popping .spotlight-controls {
-  animation: spotlight-fade var(--pop-duration) ease-in-out both;
+  animation: spotlight-fade-in .36s ease-out both;
+}
+.spotlight.returning .spotlight-card {
+  animation: spotlight-shrink var(--return-duration) ease-in-out both;
+  pointer-events: none;
+}
+.spotlight.returning::before, .spotlight.returning .spotlight-controls {
+  animation: spotlight-fade-out var(--return-duration) ease-in-out both;
 }
 .spotlight-status { text-align: center; margin: 0; font-weight: 800; }
-@keyframes spotlight-pop {
-  0%, 100% { transform: var(--card-origin); opacity: 0; }
-  12%, 85% { transform: none; opacity: 1; }
+@keyframes spotlight-grow {
+  from { transform: var(--card-origin); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
-@keyframes spotlight-fade {
-  0%, 100% { opacity: 0; }
-  12%, 85% { opacity: 1; }
+@keyframes spotlight-shrink {
+  to { transform: var(--card-origin); opacity: 0; }
 }
+@keyframes spotlight-fade-in { from { opacity: 0; } }
+@keyframes spotlight-fade-out { to { opacity: 0; } }
 @keyframes spotlight-glow {
   36% { opacity: 1; transform: scale(1.12); }
 }
