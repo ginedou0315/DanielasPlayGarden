@@ -46,6 +46,13 @@
     </div>
   </section>
 </main>
+<dialog class="spotlight" id="spotlight" aria-label="Play card">
+  <div class="spotlight-controls">
+    <button class="spotlight-close" id="spotlight-close" type="button" autofocus></button>
+  </div>
+  <button class="card spotlight-card" id="spotlight-card" type="button"></button>
+  <p class="spotlight-status" id="spotlight-status" role="status" hidden></p>
+</dialog>
 <script src="languages.js"></script>
 <script>
 const modes = ["letters", "colors", "animals", "numbers"];
@@ -91,7 +98,12 @@ const speech = window.speechSynthesis;
 const audio = new Audio();
 let playback = 0;
 const picker = document.querySelector("#language");
+const spotlight = document.querySelector("#spotlight");
+const spotlightCard = document.querySelector("#spotlight-card");
+const spotlightClose = document.querySelector("#spotlight-close");
+const spotlightStatus = document.querySelector("#spotlight-status");
 const audioStatus = document.querySelector("#audio-status");
+let selectedCard = null;
 let language = "en";
 try {
   const saved = localStorage.getItem("playgarden-language");
@@ -112,6 +124,7 @@ function speak(words, clip) {
   if (muted) return;
   stopAudio();
   audioStatus.hidden = true;
+  spotlightStatus.hidden = true;
   const request = playback;
   const url = new URL("audio/" + language + "/" + clip + ".mp3", document.baseURI);
   audio.src = url.href;
@@ -121,14 +134,15 @@ function speak(words, clip) {
 }
 
 function speakWithDevice(words) {
+  const status = spotlight.open ? spotlightStatus : audioStatus;
   const {locale, unavailable} = languages[language];
   const voiceCodes = language === "tl" ? ["fil", "tl"] : [locale.split("-")[0]];
   const voices = speech?.getVoices() ?? [];
   const voice = voices.find(candidate => candidate.lang.toLowerCase() === locale.toLowerCase())
     ?? voices.find(candidate => voiceCodes.includes(candidate.lang.toLowerCase().split(/[-_]/)[0]));
   if (!speech || typeof SpeechSynthesisUtterance !== "function" || (voices.length && !voice)) {
-    audioStatus.textContent = unavailable;
-    audioStatus.hidden = false;
+    status.textContent = unavailable;
+    status.hidden = false;
     return;
   }
   speech.cancel();
@@ -138,12 +152,44 @@ function speakWithDevice(words) {
   phrase.rate = 0.85;
   phrase.onerror = event => {
     if (["canceled", "interrupted"].includes(event.error)) return;
-    audioStatus.textContent = unavailable;
-    audioStatus.hidden = false;
+    status.textContent = unavailable;
+    status.hidden = false;
   };
-  audioStatus.hidden = true;
+  status.hidden = true;
   speech.speak(phrase);
 }
+
+function replaySpotlight() {
+  if (!spotlight.open || !selectedCard) return;
+  spotlightCard.classList.remove("playing");
+  void spotlightCard.offsetWidth;
+  spotlightCard.classList.add("playing");
+  speak(selectedCard.words, selectedCard.clip);
+}
+
+function openSpotlight(tile, item, index) {
+  selectedCard = {words:item.say, clip:mode + "-" + (page * pageSize + index), tile};
+  spotlight.style.setProperty("--spotlight-color", item.swatch ?? palette[index]);
+  spotlight.dataset.mode = mode;
+  spotlight.setAttribute("aria-label", item.say);
+  spotlightCard.dataset.motion = item.motion;
+  spotlightCard.setAttribute("aria-label", languages[language].replay + " " + item.say);
+  spotlightCard.replaceChildren(...Array.from(tile.children, child => child.cloneNode(true)));
+  spotlightClose.textContent = "✕ " + languages[language].close;
+  spotlightStatus.hidden = true;
+  spotlight.showModal();
+  replaySpotlight();
+}
+
+spotlightCard.addEventListener("click", replaySpotlight);
+spotlightClose.addEventListener("click", () => spotlight.close());
+spotlight.addEventListener("close", () => {
+  if (spotlight.open) return;
+  stopAudio();
+  spotlightCard.classList.remove("playing");
+  selectedCard?.tile.focus();
+  selectedCard = null;
+});
 
 function render() {
   const text = languages[language];
@@ -163,6 +209,7 @@ function render() {
     tile.dataset.motion = item.motion;
     tile.style.setProperty("--tile", palette[index]);
     tile.setAttribute("aria-label", item.say);
+    tile.setAttribute("aria-haspopup", "dialog");
     const figure = document.createElement("span");
     figure.className = item.icon ? "figure" : "figure motion-picture";
     figure.setAttribute("aria-hidden","true");
@@ -198,12 +245,7 @@ function render() {
       tile.append(stars);
     }
     tile.append(word);
-    tile.addEventListener("click", () => {
-      tile.classList.remove("playing");
-      void tile.offsetWidth;
-      tile.classList.add("playing");
-      speak(item.say, mode + "-" + (page * pageSize + index));
-    });
+    tile.addEventListener("click", () => openSpotlight(tile, item, index));
     return tile;
   }));
 }
