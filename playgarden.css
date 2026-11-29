@@ -450,3 +450,10 @@ body:has(.spotlight[open]) { overflow: hidden; }
   .spotlight.popping :is(.spotlight-card, .spotlight-controls),
   .spotlight.popping::before, .spotlight-card.playing::before { animation: none; }
 }
+
+.audio-credits {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: .9rem;
+}
+.audio-credits a { color: var(--deep-purple); }

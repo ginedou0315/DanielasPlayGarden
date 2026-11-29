@@ -45,6 +45,7 @@
       <button type="button" class="nav-button" id="next">Next ›</button>
     </div>
   </section>
+  <footer class="audio-credits"><a href="audio-credits.html" id="audio-credits">Animal sound credits</a></footer>
 </main>
 <dialog class="spotlight" id="spotlight" aria-label="Play card">
   <div class="spotlight-controls">
@@ -58,6 +59,10 @@
 const modes = ["letters", "colors", "animals", "numbers"];
 const swatches = ["#ef4748","#ffd33c","#4b82ed","#44a85c","#ff922f","#9b61da","#f47fae","#995a39","#293039"];
 const animalIcons = ["🐱","🐶","🐮","🦆","🐷","🐑","🦁","🐵","🐘","🐰","🐢","🐧"];
+const recordedCalls = {
+  "🐱":"cat", "🐶":"dog", "🐮":"cow", "🦆":"duck", "🐷":"pig", "🐑":"sheep",
+  "🦁":"lion", "🐵":"monkey", "🐘":"elephant", "🐰":"rabbit", "🐢":"turtle", "🐧":"penguin"
+};
 const fullBody = {"🐱":"🐈", "🐶":"🐕", "🐮":"🐄", "🐷":"🐖", "🐰":"🐇"};
 const motionGroups = {
   walk: "🐈 🐕 🐄 🐖 🐘 🦓 🦒 🐅 🐑 🐧 🐢 🦔 🐆 🦁 🐵 🦛 🦍 🐯 🐻",
@@ -74,13 +79,12 @@ function pictureMotion(icon) {
 const activities = Object.fromEntries(Object.entries(languages).map(([key, text]) => [key, {
   letters: text.letters.split("|").map(entry => {
     const [figure, label, icon] = entry.split(":");
-    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), say:text.letterSpeech(figure, label)};
+    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:recordedCalls[icon], say:text.letterSpeech(figure, label)};
   }),
   colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], motion:"splash", say:label})),
-  animals: text.animals.split("|").map((entry, index) => {
-    const [label, sound] = entry.split(":");
+  animals: text.animals.split("|").map((label, index) => {
     const icon = animalIcons[index];
-    return {label, figure:fullBody[icon] ?? icon, motion:pictureMotion(icon), say:[label, sound].filter(Boolean).join(". ")};
+    return {label, figure:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:recordedCalls[icon], say:label};
   }),
   numbers: text.numbers.split("|").map((label, index) => ({
     figure:index + 1, count:index + 1, label, motion:"count", say:label
@@ -118,11 +122,12 @@ const pageSize = 6;
 
 function stopAudio() {
   playback += 1;
+  audio.onended = null;
   audio.pause();
   speech?.cancel();
 }
 
-function speak(words, clip) {
+function speak(words, clip, call) {
   if (muted) return;
   stopAudio();
   audioStatus.hidden = true;
@@ -130,6 +135,14 @@ function speak(words, clip) {
   const request = playback;
   const url = new URL("audio/" + language + "/" + clip + ".mp3", document.baseURI);
   audio.src = url.href;
+  if (call) {
+    audio.onended = () => {
+      if (request !== playback) return;
+      audio.onended = null;
+      audio.src = new URL("audio/calls/" + call + ".mp3", document.baseURI).href;
+      audio.play().catch(() => {});
+    };
+  }
   audio.play().catch(error => {
     if (error.name !== "AbortError" && request === playback) speakWithDevice(words);
   });
@@ -166,11 +179,11 @@ function replaySpotlight() {
   spotlightCard.classList.remove("playing");
   void spotlightCard.offsetWidth;
   spotlightCard.classList.add("playing");
-  speak(selectedCard.words, selectedCard.clip);
+  speak(selectedCard.words, selectedCard.clip, selectedCard.call);
 }
 
 function openSpotlight(tile, item, index) {
-  selectedCard = {words:item.say, clip:mode + "-" + (page * pageSize + index), tile};
+  selectedCard = {words:item.say, call:item.call, clip:mode + "-" + (page * pageSize + index), tile};
   spotlight.style.setProperty("--spotlight-color", item.swatch ?? palette[index]);
   spotlight.dataset.mode = mode;
   spotlight.setAttribute("aria-label", item.say);
@@ -181,6 +194,7 @@ function openSpotlight(tile, item, index) {
   spotlightStatus.hidden = true;
   const origin = tile.getBoundingClientRect();
   spotlight.classList.remove("popping");
+  spotlight.returnValue = "";
   spotlight.showModal();
   const expanded = spotlightCard.getBoundingClientRect();
   const offsetX = origin.left + origin.width / 2 - expanded.left - expanded.width / 2;
@@ -192,7 +206,7 @@ function openSpotlight(tile, item, index) {
   replaySpotlight();
 
   clearTimeout(spotlightTimer);
-  spotlightTimer = setTimeout(() => spotlight.close(), spotlightDuration);
+  spotlightTimer = setTimeout(() => spotlight.close("automatic"), spotlightDuration);
 }
 
 spotlightCard.addEventListener("click", replaySpotlight);
@@ -201,7 +215,7 @@ spotlight.addEventListener("close", () => {
   if (spotlight.open) return;
   clearTimeout(spotlightTimer);
   spotlight.classList.remove("popping");
-  stopAudio();
+  if (spotlight.returnValue !== "automatic" || !selectedCard?.call) stopAudio();
   spotlightCard.classList.remove("playing");
   selectedCard?.tile.focus();
   selectedCard = null;
@@ -296,6 +310,7 @@ function renderLanguage() {
   const text = languages[language];
   document.documentElement.lang = language;
   picker.value = language;
+  document.querySelector("#audio-credits").textContent = text.audioCredits;
   document.querySelector("#instruction").textContent = text.instruction;
   tabs.forEach((tab, index) => {
     tab.querySelector(".tab-label").textContent = text.tabs[index];

@@ -3,6 +3,7 @@ const languages = {
     locale: "en-US", tabs: ["Alphabet", "Colors", "Animals", "Numbers"],
     titles: ["Meet the letters", "Explore colors", "Meet the animals", "Count to ten"],
     numbers: "One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten",
+    audioCredits: "Animal sound credits",
     close: "Close", replay: "Play again",
     instruction: "Tap a card to hear it.", back: "Back", next: "Next", sound: "Sound",
     on: "Sound on", off: "Sound off", unavailable: "Voice unavailable on this device",
@@ -10,12 +11,13 @@ const languages = {
     letters: "A:Apple:🍎|B:Bee:🐝|C:Cat:🐱|D:Dog:🐶|E:Elephant:🐘|F:Fish:🐟|G:Grapes:🍇|H:Hat:👒|I:Ice cream:🍦|J:Jellyfish:🪼|K:Kite:🪁|L:Lion:🦁|M:Moon:🌙|N:Nest:🪺|O:Orange:🍊|P:Penguin:🐧|Q:Queen:👑|R:Rabbit:🐰|S:Sun:☀️|T:Turtle:🐢|U:Umbrella:☂️|V:Violin:🎻|W:Whale:🐳|X:Xylophone:🎶|Y:Yo-yo:🪀|Z:Zebra:🦓",
     letterSpeech: (letter, word) => `${letter} is for ${word}`,
     colors: "Red|Yellow|Blue|Green|Orange|Purple|Pink|Brown|Black",
-    animals: "Cat:Meow!|Dog:Woof woof!|Cow:Moo!|Duck:Quack quack!|Pig:Oink oink!|Sheep:Baa!|Lion:Roar!|Monkey:Ooh ooh, ah ah!|Elephant|Rabbit|Turtle|Penguin"
+    animals: "Cat|Dog|Cow|Duck|Pig|Sheep|Lion|Monkey|Elephant|Rabbit|Turtle|Penguin"
   },
   de: {
     locale: "de-DE", tabs: ["Alphabet", "Farben", "Tiere", "Zahlen"],
     titles: ["Entdecke die Buchstaben", "Entdecke die Farben", "Lerne die Tiere kennen", "Zähl bis zehn"],
     numbers: "Eins|Zwei|Drei|Vier|Fünf|Sechs|Sieben|Acht|Neun|Zehn",
+    audioCredits: "Quellen der Tierstimmen",
     close: "Schließen", replay: "Noch einmal",
     instruction: "Tippe auf eine Karte und hör zu.", back: "Zurück", next: "Weiter", sound: "Ton",
     on: "Ton an", off: "Ton aus", unavailable: "Keine passende Stimme verfügbar",
@@ -23,12 +25,13 @@ const languages = {
     letters: "A:Apfel:🍎|B:Biene:🐝|C:Clown:🤡|D:Delfin:🐬|E:Elefant:🐘|F:Fisch:🐟|G:Giraffe:🦒|H:Hund:🐶|I:Igel:🦔|J:Jacke:🧥|K:Katze:🐱|L:Löwe:🦁|M:Mond:🌙|N:Nest:🪺|O:Orange:🍊|P:Pinguin:🐧|Q:Qualle:🪼|R:Regenbogen:🌈|S:Sonne:☀️|T:Tiger:🐯|U:Uhr:🕒|V:Vogel:🐦|W:Wal:🐳|X:Xylophon:🎶|Y:Yoga:🧘|Z:Zebra:🦓|Ä:Äpfel:🍎|Ö:Öl:🫒|Ü:Überraschung:🎁|ß:Fuß:🦶",
     letterSpeech: (letter, word) => letter === "ß" ? "Eszett. Fuß." : `${letter} wie ${word}`,
     colors: "Rot|Gelb|Blau|Grün|Orange|Lila|Rosa|Braun|Schwarz",
-    animals: "Katze:Miau!|Hund:Wau wau!|Kuh:Muh!|Ente:Quak quak!|Schwein:Oink oink!|Schaf:Mäh!|Löwe:Brüll!|Affe|Elefant|Kaninchen|Schildkröte|Pinguin"
+    animals: "Katze|Hund|Kuh|Ente|Schwein|Schaf|Löwe|Affe|Elefant|Kaninchen|Schildkröte|Pinguin"
   },
   cs: {
     locale: "cs-CZ", tabs: ["Abeceda", "Barvy", "Zvířata", "Čísla"],
     titles: ["Poznej písmena", "Objevuj barvy", "Seznam se se zvířaty", "Počítej do deseti"],
     numbers: "Jedna|Dva|Tři|Čtyři|Pět|Šest|Sedm|Osm|Devět|Deset",
+    audioCredits: "Zdroje zvířecích zvuků",
     close: "Zavřít", replay: "Přehrát znovu",
     instruction: "Klepni na kartičku a poslouchej.", back: "Zpět", next: "Další", sound: "Zvuk",
     on: "Zvuk zapnutý", off: "Zvuk vypnutý", unavailable: "V zařízení není dostupný český hlas",
@@ -39,12 +42,13 @@ const languages = {
       return `${names[letter] ?? letter}. ${word}.`;
     },
     colors: "Červená|Žlutá|Modrá|Zelená|Oranžová|Fialová|Růžová|Hnědá|Černá",
-    animals: "Kočka:Mňau!|Pes:Haf haf!|Kráva:Bú!|Kachna:Káč káč!|Prase:Chro chro!|Ovce:Bé!|Lev|Opice|Slon|Králík|Želva|Tučňák"
+    animals: "Kočka|Pes|Kráva|Kachna|Prase|Ovce|Lev|Opice|Slon|Králík|Želva|Tučňák"
   },
   tl: {
     locale: "fil-PH", tabs: ["Alpabeto", "Mga kulay", "Mga hayop", "Mga numero"],
     titles: ["Kilalanin ang mga letra", "Tuklasin ang mga kulay", "Kilalanin ang mga hayop", "Magbilang hanggang sampu"],
     numbers: "Isa|Dalawa|Tatlo|Apat|Lima|Anim|Pito|Walo|Siyam|Sampu",
+    audioCredits: "Mga sanggunian ng tunog ng hayop",
     close: "Isara", replay: "Ulitin",
     instruction: "Pindutin ang isang kard at makinig.", back: "Bumalik", next: "Susunod", sound: "Tunog",
     on: "May tunog", off: "Walang tunog", unavailable: "Walang boses sa Tagalog sa device na ito",
@@ -52,6 +56,6 @@ const languages = {
     letters: "A:Aso:🐶|B:Baka:🐮|C:Cake:🎂|D:Dahon:🍃|E:Elepante:🐘|F:Flamingo:🦩|G:Gatas:🥛|H:Halaman:🪴|I:Isda:🐟|J:Jeep:🚙|K:Kuneho:🐰|L:Lobo:🎈|M:Mangga:🥭|N:Niyog:🥥|Ñ:Piñata:🪅|NG:Ngipin:🦷|O:Oso:🐻|P:Pusa:🐱|Q:Quesadilla:🫓|R:Rosas:🌹|S:Saging:🍌|T:Talon:🏞️|U:Ubas:🍇|V:Volleyball:🏐|W:Watawat:🇵🇭|X:Xylophone:🎶|Y:Yoyo:🪀|Z:Zebra:🦓",
     letterSpeech: (letter, word) => `${({Ñ:"enye",NG:"nga"})[letter] ?? letter}. ${word}.`,
     colors: "Pula|Dilaw|Asul|Berde|Kahel|Lila|Rosas|Kayumanggi|Itim",
-    animals: "Pusa:Miyaw!|Aso:Aw aw!|Baka:Muu!|Pato:Kwak kwak!|Baboy:Oink oink!|Tupa:Mee!|Leon|Unggoy|Elepante|Kuneho|Pagong|Penguin"
+    animals: "Pusa|Aso|Baka|Pato|Baboy|Tupa|Leon|Unggoy|Elepante|Kuneho|Pagong|Penguin"
   }
 };
