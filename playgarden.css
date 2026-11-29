@@ -337,7 +337,18 @@ body:has(.spotlight[open]) { overflow: hidden; }
     max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   border: 0;
   color: var(--ink);
+  isolation: isolate;
+  background: transparent;
+  overflow: hidden;
+}
+.spotlight::backdrop { background: transparent; }
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: radial-gradient(ellipse at center, #fff 0 23%, #fff4fb 52%, #e5cdff 100%);
+  pointer-events: none;
 }
 .spotlight[open] {
   display: grid;
@@ -406,11 +417,18 @@ body:has(.spotlight[open]) { overflow: hidden; }
   filter: drop-shadow(0 0 8px #fff);
 }
 .spotlight-card.playing::before { animation: spotlight-glow 1.5s ease-out; }
-.spotlight[open] .spotlight-card { animation: spotlight-grow .34s cubic-bezier(.2, .75, .27, 1); }
+.spotlight.popping .spotlight-card { animation: spotlight-pop var(--pop-duration) ease-in-out both; }
+.spotlight.popping::before, .spotlight.popping .spotlight-controls {
+  animation: spotlight-fade var(--pop-duration) ease-in-out both;
+}
 .spotlight-status { text-align: center; margin: 0; font-weight: 800; }
-@keyframes spotlight-grow {
-  from { transform: scale(.5); opacity: .5; }
-  to { transform: scale(1); opacity: 1; }
+@keyframes spotlight-pop {
+  0%, 100% { transform: var(--card-origin); opacity: 0; }
+  12%, 85% { transform: none; opacity: 1; }
+}
+@keyframes spotlight-fade {
+  0%, 100% { opacity: 0; }
+  12%, 85% { opacity: 1; }
 }
 @keyframes spotlight-glow {
   36% { opacity: 1; transform: scale(1.12); }
@@ -429,5 +447,6 @@ body:has(.spotlight[open]) { overflow: hidden; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spotlight[open] .spotlight-card, .spotlight-card.playing::before { animation: none; }
+  .spotlight.popping :is(.spotlight-card, .spotlight-controls),
+  .spotlight.popping::before, .spotlight-card.playing::before { animation: none; }
 }

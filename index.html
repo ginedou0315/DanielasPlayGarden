@@ -104,6 +104,8 @@ const spotlightClose = document.querySelector("#spotlight-close");
 const spotlightStatus = document.querySelector("#spotlight-status");
 const audioStatus = document.querySelector("#audio-status");
 let selectedCard = null;
+let spotlightTimer;
+const spotlightDuration = 3000;
 let language = "en";
 try {
   const saved = localStorage.getItem("playgarden-language");
@@ -177,14 +179,28 @@ function openSpotlight(tile, item, index) {
   spotlightCard.replaceChildren(...Array.from(tile.children, child => child.cloneNode(true)));
   spotlightClose.textContent = "✕ " + languages[language].close;
   spotlightStatus.hidden = true;
+  const origin = tile.getBoundingClientRect();
+  spotlight.classList.remove("popping");
   spotlight.showModal();
+  const expanded = spotlightCard.getBoundingClientRect();
+  const offsetX = origin.left + origin.width / 2 - expanded.left - expanded.width / 2;
+  const offsetY = origin.top + origin.height / 2 - expanded.top - expanded.height / 2;
+  const scale = Math.min(origin.width / expanded.width, origin.height / expanded.height);
+  spotlight.style.setProperty("--card-origin", `translate(${offsetX}px, ${offsetY}px) scale(${scale})`);
+  spotlight.style.setProperty("--pop-duration", spotlightDuration + "ms");
+  spotlight.classList.add("popping");
   replaySpotlight();
+
+  clearTimeout(spotlightTimer);
+  spotlightTimer = setTimeout(() => spotlight.close(), spotlightDuration);
 }
 
 spotlightCard.addEventListener("click", replaySpotlight);
 spotlightClose.addEventListener("click", () => spotlight.close());
 spotlight.addEventListener("close", () => {
   if (spotlight.open) return;
+  clearTimeout(spotlightTimer);
+  spotlight.classList.remove("popping");
   stopAudio();
   spotlightCard.classList.remove("playing");
   selectedCard?.tile.focus();
