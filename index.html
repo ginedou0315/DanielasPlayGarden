@@ -35,6 +35,7 @@
     <button class="tab" type="button" data-mode="letters" aria-pressed="true"><span aria-hidden="true">🔤</span> <span class="tab-label">Alphabet</span></button>
     <button class="tab" type="button" data-mode="colors" aria-pressed="false"><span aria-hidden="true">🎨</span> <span class="tab-label">Colors</span></button>
     <button class="tab" type="button" data-mode="animals" aria-pressed="false"><span aria-hidden="true">🐾</span> <span class="tab-label">Animals</span></button>
+    <button class="tab" type="button" data-mode="numbers" aria-pressed="false"><span aria-hidden="true">🔢</span> <span class="tab-label">Numbers</span></button>
   </nav>
   <section class="stage" aria-labelledby="activity">
     <div class="stage-head"><h2 id="activity"></h2><span id="progress" class="progress" aria-live="polite"></span></div>
@@ -47,19 +48,36 @@
 </main>
 <script src="languages.js"></script>
 <script>
-const modes = ["letters", "colors", "animals"];
+const modes = ["letters", "colors", "animals", "numbers"];
 const swatches = ["#ef4748","#ffd33c","#4b82ed","#44a85c","#ff922f","#9b61da","#f47fae","#995a39","#293039"];
 const animalIcons = ["🐱","🐶","🐮","🦆","🐷","🐑","🦁","🐵","🐘","🐰","🐢","🐧"];
+const fullBody = {"🐱":"🐈", "🐶":"🐕", "🐮":"🐄", "🐷":"🐖", "🐰":"🐇"};
+const motionGroups = {
+  walk: "🐈 🐕 🐄 🐖 🐘 🦓 🦒 🐅 🐑 🐧 🐢 🦔 🐆 🦁 🐵 🦛 🦍 🐯 🐻",
+  flutter: "🐝 🦋 🐦 🦆 🪁 🦩 🎈",
+  swim: "🐟 🐬 🐳 🪼 🐙",
+  roll: "🍎 🍊 ⚽ 🏐 🪀"
+};
+
+function pictureMotion(icon) {
+  const picture = fullBody[icon] ?? icon;
+  return Object.keys(motionGroups).find(motion => motionGroups[motion].split(" ").includes(picture)) ?? "hop";
+}
+
 const activities = Object.fromEntries(Object.entries(languages).map(([key, text]) => [key, {
   letters: text.letters.split("|").map(entry => {
     const [figure, label, icon] = entry.split(":");
-    return {figure, label, icon, say:text.letterSpeech(figure, label)};
+    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), say:text.letterSpeech(figure, label)};
   }),
-  colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], say:label})),
+  colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], motion:"splash", say:label})),
   animals: text.animals.split("|").map((entry, index) => {
     const [label, sound] = entry.split(":");
-    return {label, figure:animalIcons[index], say:[label, sound].filter(Boolean).join(". ")};
-  })
+    const icon = animalIcons[index];
+    return {label, figure:fullBody[icon] ?? icon, motion:pictureMotion(icon), say:[label, sound].filter(Boolean).join(". ")};
+  }),
+  numbers: text.numbers.split("|").map((label, index) => ({
+    figure:index + 1, count:index + 1, label, motion:"count", say:label
+  }))
 }]));
 const palette = ["#ffcee9","#e9d3ff","#ffe8a9","#cff4e6","#ffdaca","#d4e8ff"];
 const cards = document.querySelector("#cards");
@@ -142,10 +160,11 @@ function render() {
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "card";
+    tile.dataset.motion = item.motion;
     tile.style.setProperty("--tile", palette[index]);
     tile.setAttribute("aria-label", item.say);
     const figure = document.createElement("span");
-    figure.className = "figure";
+    figure.className = item.icon ? "figure" : "figure motion-picture";
     figure.setAttribute("aria-hidden","true");
     if (item.swatch) {
       const splotch = document.createElement("span");
@@ -159,20 +178,32 @@ function render() {
     word.className = "word";
     if (item.icon) {
       const picture = document.createElement("span");
-      picture.className = "word-picture";
+      picture.className = "word-picture motion-picture";
       picture.setAttribute("aria-hidden", "true");
       picture.textContent = item.icon;
-      word.append(picture, " ");
+      tile.append(picture);
     }
     word.append(item.label);
-    tile.append(figure, word);
+    tile.prepend(figure);
+    if (item.count) {
+      const stars = document.createElement("span");
+      stars.className = "count-stars";
+      stars.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < item.count; i++) {
+        const star = document.createElement("span");
+        star.textContent = "★";
+        star.style.setProperty("--step", i);
+        stars.append(star);
+      }
+      tile.append(stars);
+    }
+    tile.append(word);
     tile.addEventListener("click", () => {
       tile.classList.remove("playing");
       void tile.offsetWidth;
       tile.classList.add("playing");
       speak(item.say, mode + "-" + (page * pageSize + index));
     });
-    tile.addEventListener("animationend", () => tile.classList.remove("playing"));
     return tile;
   }));
 }

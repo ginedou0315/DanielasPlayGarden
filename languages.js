@@ -1,7 +1,8 @@
 const languages = {
   en: {
-    locale: "en-US", tabs: ["Alphabet", "Colors", "Animals"],
-    titles: ["Meet the letters", "Explore colors", "Meet the animals"],
+    locale: "en-US", tabs: ["Alphabet", "Colors", "Animals", "Numbers"],
+    titles: ["Meet the letters", "Explore colors", "Meet the animals", "Count to ten"],
+    numbers: "One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten",
     instruction: "Tap a card to hear it.", back: "Back", next: "Next", sound: "Sound",
     on: "Sound on", off: "Sound off", unavailable: "Voice unavailable on this device",
     page: (current, total) => `Page ${current} of ${total}`,
@@ -11,8 +12,9 @@ const languages = {
     animals: "Cat:Meow!|Dog:Woof woof!|Cow:Moo!|Duck:Quack quack!|Pig:Oink oink!|Sheep:Baa!|Lion:Roar!|Monkey:Ooh ooh, ah ah!|Elephant|Rabbit|Turtle|Penguin"
   },
   de: {
-    locale: "de-DE", tabs: ["Alphabet", "Farben", "Tiere"],
-    titles: ["Entdecke die Buchstaben", "Entdecke die Farben", "Lerne die Tiere kennen"],
+    locale: "de-DE", tabs: ["Alphabet", "Farben", "Tiere", "Zahlen"],
+    titles: ["Entdecke die Buchstaben", "Entdecke die Farben", "Lerne die Tiere kennen", "Zähl bis zehn"],
+    numbers: "Eins|Zwei|Drei|Vier|Fünf|Sechs|Sieben|Acht|Neun|Zehn",
     instruction: "Tippe auf eine Karte und hör zu.", back: "Zurück", next: "Weiter", sound: "Ton",
     on: "Ton an", off: "Ton aus", unavailable: "Keine passende Stimme verfügbar",
     page: (current, total) => `Seite ${current} von ${total}`,
@@ -22,8 +24,9 @@ const languages = {
     animals: "Katze:Miau!|Hund:Wau wau!|Kuh:Muh!|Ente:Quak quak!|Schwein:Oink oink!|Schaf:Mäh!|Löwe:Brüll!|Affe|Elefant|Kaninchen|Schildkröte|Pinguin"
   },
   cs: {
-    locale: "cs-CZ", tabs: ["Abeceda", "Barvy", "Zvířata"],
-    titles: ["Poznej písmena", "Objevuj barvy", "Seznam se se zvířaty"],
+    locale: "cs-CZ", tabs: ["Abeceda", "Barvy", "Zvířata", "Čísla"],
+    titles: ["Poznej písmena", "Objevuj barvy", "Seznam se se zvířaty", "Počítej do deseti"],
+    numbers: "Jedna|Dva|Tři|Čtyři|Pět|Šest|Sedm|Osm|Devět|Deset",
     instruction: "Klepni na kartičku a poslouchej.", back: "Zpět", next: "Další", sound: "Zvuk",
     on: "Zvuk zapnutý", off: "Zvuk vypnutý", unavailable: "V zařízení není dostupný český hlas",
     page: (current, total) => `Strana ${current} z ${total}`,
@@ -36,8 +39,9 @@ const languages = {
     animals: "Kočka:Mňau!|Pes:Haf haf!|Kráva:Bú!|Kachna:Káč káč!|Prase:Chro chro!|Ovce:Bé!|Lev|Opice|Slon|Králík|Želva|Tučňák"
   },
   tl: {
-    locale: "fil-PH", tabs: ["Alpabeto", "Mga kulay", "Mga hayop"],
-    titles: ["Kilalanin ang mga letra", "Tuklasin ang mga kulay", "Kilalanin ang mga hayop"],
+    locale: "fil-PH", tabs: ["Alpabeto", "Mga kulay", "Mga hayop", "Mga numero"],
+    titles: ["Kilalanin ang mga letra", "Tuklasin ang mga kulay", "Kilalanin ang mga hayop", "Magbilang hanggang sampu"],
+    numbers: "Isa|Dalawa|Tatlo|Apat|Lima|Anim|Pito|Walo|Siyam|Sampu",
     instruction: "Pindutin ang isang kard at makinig.", back: "Bumalik", next: "Susunod", sound: "Tunog",
     on: "May tunog", off: "Walang tunog", unavailable: "Walang boses sa Tagalog sa device na ito",
     page: (current, total) => `Pahina ${current} sa ${total}`,

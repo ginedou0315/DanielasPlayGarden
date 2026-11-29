@@ -207,7 +207,7 @@ h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.7rem); font-weight: 1000; line-
   text-align: center;
 }
 .word-picture { display: inline-block; font-size: 1.25em; line-height: 1; }
-.card.playing .figure, .card.playing .word-picture { animation: hop .58s ease-out; }
+.card.playing .motion-picture { animation: hop .58s ease-out; }
 @keyframes hop {
   22% { transform: translateY(3px) scale(1.09, .9); }
   55% { transform: translateY(-12px) rotate(-9deg) scale(1.08); }
@@ -246,6 +246,79 @@ h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.7rem); font-weight: 1000; line-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .butterfly, .card.playing .figure, .card.playing .word-picture { animation: none; }
+  .butterfly, .card.playing .motion-picture { animation: none; }
   .card:focus { box-shadow: inset 0 0 0 3px var(--purple); }
+}
+
+nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tab:nth-child(4) { background: #ffebbb; }
+.tab[aria-pressed="true"] { background: var(--purple); }
+
+.card:has(.word-picture) {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+.card { overflow: hidden; }
+.card .word-picture {
+  font-size: clamp(1.65rem, 5.4vw, 4.8rem);
+  justify-self: center;
+}
+.card:has(.word-picture) .word { grid-column: 1 / -1; }
+.card.playing[data-motion="walk"] .motion-picture { animation: stroll 1.5s linear; }
+.card.playing[data-motion="flutter"] .motion-picture { animation: swoop 1.15s ease-in-out; }
+.card.playing[data-motion="swim"] .motion-picture { animation: swim 1.35s ease-in-out; }
+.card.playing[data-motion="roll"] .word-picture { animation: roll 1s ease-in-out; }
+.card.playing[data-motion="splash"] .figure { animation: splash .85s ease-out; }
+.count-stars {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: center;
+  gap: 0 2px;
+  color: #984600;
+  font-size: clamp(.75rem, 2.8vw, 1.4rem);
+  line-height: 1.06;
+}
+.card.playing .count-stars span { animation: star-hop .4s ease-out calc(var(--step) * 75ms); }
+
+@keyframes stroll {
+  0%, 100% { transform: translate(0); }
+  10% { transform: translate(-24%, 0); }
+  20% { transform: translate(-19%, -9%) rotate(-7deg); }
+  30% { transform: translate(-12%, 1%) rotate(4deg); }
+  40% { transform: translate(-5%, -9%) rotate(-7deg); }
+  50% { transform: translate(3%, 1%) rotate(4deg); }
+  60% { transform: translate(10%, -9%) rotate(-7deg); }
+  70% { transform: translate(17%, 1%) rotate(4deg); }
+  80% { transform: translate(23%, -8%) rotate(-6deg); }
+  90% { transform: translate(25%, 0); }
+}
+@keyframes swoop {
+  25% { transform: translate(-20%, -24%) rotate(-14deg); }
+  48% { transform: translate(3%, -40%) rotate(10deg); }
+  72% { transform: translate(22%, -19%) rotate(-8deg); }
+}
+@keyframes swim {
+  24% { transform: translate(-23%, 5%) rotate(-7deg); }
+  49% { transform: translate(0, -16%) rotate(8deg); }
+  74% { transform: translate(23%, 5%) rotate(-6deg); }
+}
+@keyframes roll {
+  30% { transform: translateX(-24%) rotate(-110deg); }
+  72% { transform: translateX(21%) rotate(95deg); }
+}
+@keyframes splash {
+  25% { transform: scale(1.18, .72); }
+  57% { transform: translateY(-12%) scale(.86, 1.16) rotate(-12deg); }
+  77% { transform: scale(1.09, .92) rotate(6deg); }
+}
+@keyframes star-hop {
+  50% { transform: translateY(-35%) scale(1.24); color: #aa237b; }
+}
+@media (max-width: 560px) {
+  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.playing[data-motion] :is(.motion-picture, .count-stars span) { animation-name: none; }
 }
