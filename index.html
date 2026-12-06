@@ -77,9 +77,13 @@
 const modes = ["letters", "colors", "animals", "numbers"];
 const swatches = ["#ef4748","#ffd33c","#4b82ed","#44a85c","#ff922f","#9b61da","#f47fae","#995a39","#293039"];
 const animalIcons = ["🐱","🐶","🐮","🦆","🐷","🐑","🦁","🐵","🐘","🐰","🐢","🐧"];
-const recordedCalls = {
-  "🐱":"cat", "🐶":"dog", "🐮":"cow", "🦆":"duck", "🐷":"pig", "🐑":"sheep",
-  "🦁":"lion", "🐵":"monkey", "🐘":"elephant", "🐰":"rabbit", "🐢":"turtle", "🐧":"penguin"
+const itemSounds = {
+  "🐱":"calls/cat", "🐶":"calls/dog", "🐮":"calls/cow", "🦆":"calls/duck", "🐷":"calls/pig", "🐑":"calls/sheep",
+  "🦁":"calls/lion", "🐵":"calls/monkey", "🐘":"calls/elephant", "🐰":"calls/rabbit", "🐢":"calls/turtle", "🐧":"calls/penguin",
+  "🚗":"effects/car", "🚙":"effects/car", "🎻":"effects/violin", "🎶":"effects/xylophone",
+  "🪈":"effects/flute", "🐝":"effects/bee", "🐦":"effects/bird", "🐸":"effects/frog",
+  "🕒":"effects/clock", "⚽":"effects/ball", "🏐":"effects/ball", "🎈":"effects/balloon",
+  "🐬":"effects/dolphin", "🐳":"effects/whale"
 };
 const fullBody = {"🐱":"🐈", "🐶":"🐕", "🐮":"🐄", "🐷":"🐖", "🐰":"🐇"};
 const motionGroups = {
@@ -97,12 +101,12 @@ function pictureMotion(icon) {
 const activities = Object.fromEntries(Object.entries(languages).map(([key, text]) => [key, {
   letters: text.letters.split("|").map(entry => {
     const [figure, label, icon] = entry.split(":");
-    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:recordedCalls[icon], say:text.letterSpeech(figure, label)};
+    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:itemSounds[icon], say:text.letterSpeech(figure, label)};
   }),
   colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], motion:"splash", say:label})),
   animals: text.animals.split("|").map((label, index) => {
     const icon = animalIcons[index];
-    return {label, figure:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:recordedCalls[icon], say:label};
+    return {label, figure:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:itemSounds[icon], say:label};
   }),
   numbers: text.numbers.split("|").map((label, index) => ({
     figure:index + 1, count:index + 1, label, motion:"count", say:label
@@ -166,7 +170,7 @@ function speak(words, clip, call) {
       };
       audio.onended = finish;
       audio.onerror = finish;
-      audio.src = new URL("audio/calls/" + call + ".mp3", document.baseURI).href;
+      audio.src = new URL("audio/" + call + ".mp3", document.baseURI).href;
       audio.play().catch(finish);
     };
   }
