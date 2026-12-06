@@ -16,23 +16,9 @@
   <span class="garden-insect ladybug" style="--x:5%;--y:82%;--size:1.7rem;--dx:27px;--dy:-23px;--speed:12s;--delay:-6s">🐞</span>
   <span class="garden-insect ladybug" style="--x:95%;--y:85%;--size:1.7rem;--dx:-28px;--dy:24px;--speed:13s;--delay:-3s">🐞</span>
 </div>
-<main class="shell">
-  <header>
-    <div class="brand"><span aria-hidden="true">🌸</span> Little Learning Garden</div>
-    <div class="settings">
-      <div class="language-picker">
-        <select class="language" id="language" aria-label="Language">
-          <option value="en" lang="en">English</option>
-          <option value="de" lang="de">Deutsch</option>
-          <option value="cs" lang="cs">Čeština</option>
-          <option value="tl" lang="tl">Tagalog</option>
-        </select>
-      </div>
-      <button class="sound" id="sound" type="button" aria-label="Sound" aria-pressed="true">🔊 Sound on</button>
-    </div>
-  </header>
-  <section class="banner" aria-labelledby="title">
-    <div><h1 id="title">Daniela’s<br>Playgarden</h1><p id="instruction">Tap a card to hear it.</p><p id="audio-status" class="audio-status" role="status" hidden></p></div>
+<main class="shell play-screen">
+  <header class="play-bar">
+    <div class="play-title"><h1 id="title">Daniela’s Playgarden</h1><h2 id="activity"></h2></div>
     <div class="garden" aria-hidden="true">
       <span class="garden-insect wing" style="--x:54%;--y:46%;--size:clamp(2.3rem,8vw,6.8rem);--hue:330deg;--dx:18px;--dy:21px;--speed:7s;--delay:-2s">🦋</span>
       <span class="garden-insect wing" style="--x:13%;--y:24%;--size:clamp(.95rem,3.8vw,3rem);--hue:97deg;--dx:10px;--dy:14px;--speed:6s;--delay:-4s">🦋</span>
@@ -44,27 +30,44 @@
       <span class="garden-insect ladybug" style="--x:75%;--y:88%;--size:clamp(.8rem,2.7vw,2rem);--dx:17px;--dy:5px;--speed:9s;--delay:-6s">🐞</span>
       <span class="garden-insect bloom" style="--x:49%;--y:94%;--size:clamp(.85rem,3vw,2.3rem)">🌸</span>
     </div>
-  </section>
+    <button class="menu-toggle" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="game-menu" aria-label="Game controls">⚙</button>
+  </header>
+  <p id="audio-status" class="audio-status" role="status" hidden></p>
+  <section id="cards" class="grid play-grid" aria-labelledby="activity"></section>
+</main>
+<dialog id="game-menu" class="game-menu" aria-labelledby="game-menu-title">
+  <header class="game-menu-head">
+    <h2 id="game-menu-title">Game controls</h2>
+    <button class="menu-toggle" id="menu-close" type="button" aria-label="Close" autofocus>✕</button>
+  </header>
+    <div class="settings">
+      <div class="language-picker">
+        <select class="language" id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="cs" lang="cs">Čeština</option>
+          <option value="tl" lang="tl">Tagalog</option>
+        </select>
+      </div>
+      <button class="sound" id="sound" type="button" aria-label="Sound" aria-pressed="true">🔊 Sound on</button>
+    </div>
   <nav aria-label="Activities">
     <button class="tab" type="button" data-mode="letters" aria-pressed="true"><span aria-hidden="true">🔤</span> <span class="tab-label">Alphabet</span></button>
     <button class="tab" type="button" data-mode="colors" aria-pressed="false"><span aria-hidden="true">🎨</span> <span class="tab-label">Colors</span></button>
     <button class="tab" type="button" data-mode="animals" aria-pressed="false"><span aria-hidden="true">🐾</span> <span class="tab-label">Animals</span></button>
     <button class="tab" type="button" data-mode="numbers" aria-pressed="false"><span aria-hidden="true">🔢</span> <span class="tab-label">Numbers</span></button>
   </nav>
-  <section class="stage" aria-labelledby="activity">
-    <div class="stage-head"><h2 id="activity"></h2><span id="progress" class="progress" aria-live="polite"></span></div>
-    <div id="cards" class="grid"></div>
+  <p id="progress" class="progress" aria-live="polite"></p>
     <div class="controls">
       <button type="button" class="nav-button" id="previous">‹ Back</button>
       <button type="button" class="nav-button" id="next">Next ›</button>
     </div>
-  </section>
   <footer class="audio-credits">
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause garden motion</button>
     <a href="audio-credits.html" id="audio-credits">Animal sound credits</a>
-    <p class="site-credit" style="flex-basis: 100%; margin: 0;">© 2026 Daniela’s Playgarden · Made by G.Doubek</p>
+    <p class="site-credit">© 2026 Daniela’s Playgarden · Made by G.Doubek</p>
   </footer>
-</main>
+</dialog>
 <dialog class="spotlight" id="spotlight" aria-label="Play card">
   <div class="spotlight-controls">
     <button class="spotlight-close" id="spotlight-close" type="button" autofocus></button>
@@ -117,6 +120,11 @@ const activities = Object.fromEntries(Object.entries(languages).map(([key, text]
 }]));
 const palette = ["#ffcee9","#e9d3ff","#ffe8a9","#cff4e6","#ffdaca","#d4e8ff"];
 const cards = document.querySelector("#cards");
+const gameMenu = document.querySelector("#game-menu");
+const menuOpen = document.querySelector("#menu-open");
+const menuClose = document.querySelector("#menu-close");
+menuOpen.addEventListener("click", () => gameMenu.showModal());
+menuClose.addEventListener("click", () => gameMenu.close());
 const activity = document.querySelector("#activity");
 const progress = document.querySelector("#progress");
 const previous = document.querySelector("#previous");
@@ -331,12 +339,11 @@ function changePage(direction) {
   stopAudio();
   page += direction;
   render();
-  if (document.activeElement === document.body) {
-    (direction > 0 ? previous : next).focus();
-  }
+  gameMenu.close();
 }
 
 tabs.forEach(tab => tab.addEventListener("click", () => {
+  gameMenu.close();
   if (mode === tab.dataset.mode) return;
   stopAudio();
   mode = tab.dataset.mode;
@@ -369,7 +376,9 @@ function renderLanguage() {
   document.documentElement.lang = language;
   picker.value = language;
   document.querySelector("#audio-credits").textContent = text.audioCredits;
-  document.querySelector("#instruction").textContent = text.instruction;
+  document.querySelector("#game-menu-title").textContent = text.gameControls;
+  menuOpen.setAttribute("aria-label", text.gameControls);
+  menuClose.setAttribute("aria-label", text.close);
   tabs.forEach((tab, index) => {
     tab.querySelector(".tab-label").textContent = text.tabs[index];
   });
