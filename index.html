@@ -30,7 +30,7 @@
       <span class="garden-insect ladybug" style="--x:75%;--y:88%;--size:clamp(.8rem,2.7vw,2rem);--dx:17px;--dy:5px;--speed:9s;--delay:-6s">🐞</span>
       <span class="garden-insect bloom" style="--x:49%;--y:94%;--size:clamp(.85rem,3vw,2.3rem)">🌸</span>
     </div>
-    <button class="menu-toggle" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="game-menu" aria-label="Game controls">⚙</button>
+    <button class="menu-toggle menu-open" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="game-menu">Menu</button>
   </header>
   <p id="audio-status" class="audio-status" role="status" hidden></p>
   <section id="cards" class="grid play-grid" aria-labelledby="activity"></section>
@@ -377,7 +377,7 @@ function renderLanguage() {
   picker.value = language;
   document.querySelector("#audio-credits").textContent = text.audioCredits;
   document.querySelector("#game-menu-title").textContent = text.gameControls;
-  menuOpen.setAttribute("aria-label", text.gameControls);
+  menuOpen.textContent = text.menu;
   menuClose.setAttribute("aria-label", text.close);
   tabs.forEach((tab, index) => {
     tab.querySelector(".tab-label").textContent = text.tabs[index];
