@@ -83,7 +83,10 @@ const itemSounds = {
   "🚗":"effects/car", "🚙":"effects/car", "🎻":"effects/violin", "🎶":"effects/xylophone",
   "🪈":"effects/flute", "🐝":"effects/bee", "🐦":"effects/bird", "🐸":"effects/frog",
   "🕒":"effects/clock", "⚽":"effects/ball", "🏐":"effects/ball", "🎈":"effects/balloon",
-  "🐬":"effects/dolphin", "🐳":"effects/whale"
+  "🐬":"effects/dolphin", "🐳":"effects/whale", "🐯":"calls/tiger", "🦓":"calls/zebra",
+  "🦒":"calls/giraffe", "🦔":"calls/hedgehog", "🦍":"calls/gorilla", "🦛":"calls/hippo",
+  "🐴":"calls/horse", "🦩":"calls/flamingo", "🐻":"calls/bear", "🦋":"effects/wing-flutter",
+  "🐌":"effects/leaf-rustle", "🐟":"effects/bubbles", "🪼":"effects/bubbles", "🐙":"effects/bubbles"
 };
 const fullBody = {"🐱":"🐈", "🐶":"🐕", "🐮":"🐄", "🐷":"🐖", "🐰":"🐇"};
 const motionGroups = {
@@ -100,8 +103,8 @@ function pictureMotion(icon) {
 
 const activities = Object.fromEntries(Object.entries(languages).map(([key, text]) => [key, {
   letters: text.letters.split("|").map(entry => {
-    const [figure, label, icon] = entry.split(":");
-    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), call:itemSounds[icon], say:text.letterSpeech(figure, label)};
+    const [figure, label, icon, call = itemSounds[icon]] = entry.split(":");
+    return {figure, label, icon:fullBody[icon] ?? icon, motion:pictureMotion(icon), call, say:text.letterSpeech(figure, label)};
   }),
   colors: text.colors.split("|").map((label, index) => ({label, swatch:swatches[index], motion:"splash", say:label})),
   animals: text.animals.split("|").map((label, index) => {

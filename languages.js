@@ -39,7 +39,7 @@ const languages = {
     instruction: "Klepni na kartičku a poslouchej.", back: "Zpět", next: "Další", sound: "Zvuk",
     on: "Zvuk zapnutý", off: "Zvuk vypnutý", unavailable: "V zařízení není dostupný český hlas",
     page: (current, total) => `Strana ${current} z ${total}`,
-    letters: "A:Auto:🚗|Á:Kráva:🐮|B:Banán:🍌|C:Citron:🍋|Č:Čáp:🐦|D:Dům:🏠|Ď:Ďábel:👹|E:Emu:🐦|É:Krém:🧴|Ě:Květina:🌷|F:Flétna:🪈|G:Gorila:🦍|H:Hroch:🦛|CH:Chobotnice:🐙|I:Ibis:🐦|Í:Míč:⚽|J:Jablko:🍎|K:Kočka:🐱|L:Lev:🦁|M:Motýl:🦋|N:Nos:👃|Ň:Kůň:🐴|O:Oko:👁️|Ó:Gól:⚽|P:Pes:🐶|Q:Quinoa:🌾|R:Ryba:🐟|Ř:Řepa:🫜|S:Slon:🐘|Š:Šnek:🐌|T:Tygr:🐯|Ť:Síť:🥅|U:Ucho:👂|Ú:Úsměv:😊|Ů:Dům:🏠|V:Včela:🐝|W:Wi-Fi:📶|X:Xylofon:🎶|Y:Yeti:❄️|Ý:Sýr:🧀|Z:Zebra:🦓|Ž:Žába:🐸",
+    letters: "A:Auto:🚗|Á:Kráva:🐮|B:Banán:🍌|C:Citron:🍋|Č:Čáp:🐦:calls/stork|D:Dům:🏠|Ď:Ďábel:👹|E:Emu:🐦:calls/emu|É:Krém:🧴|Ě:Květina:🌷|F:Flétna:🪈|G:Gorila:🦍|H:Hroch:🦛|CH:Chobotnice:🐙|I:Ibis:🐦:calls/ibis|Í:Míč:⚽|J:Jablko:🍎|K:Kočka:🐱|L:Lev:🦁|M:Motýl:🦋|N:Nos:👃|Ň:Kůň:🐴|O:Oko:👁️|Ó:Gól:⚽|P:Pes:🐶|Q:Quinoa:🌾|R:Ryba:🐟|Ř:Řepa:🫜|S:Slon:🐘|Š:Šnek:🐌|T:Tygr:🐯|Ť:Síť:🥅|U:Ucho:👂|Ú:Úsměv:😊|Ů:Dům:🏠|V:Včela:🐝|W:Wi-Fi:📶|X:Xylofon:🎶|Y:Yeti:❄️|Ý:Sýr:🧀|Z:Zebra:🦓|Ž:Žába:🐸",
     letterSpeech: (letter, word) => {
       const names = {A:"á",B:"bé",C:"cé",Č:"čé",D:"dé",Ď:"ďé",E:"é",Ě:"é s háčkem",F:"ef",G:"gé",H:"há",CH:"chá",I:"í",J:"jé",K:"ká",L:"el",M:"em",N:"en",Ň:"eň",O:"ó",P:"pé",Q:"kvé",R:"er",Ř:"eř",S:"es",Š:"eš",T:"té",Ť:"ťé",U:"ú",Ů:"ú s kroužkem",V:"vé",W:"dvojité vé",X:"iks",Y:"ypsilon",Ý:"dlouhé ypsilon",Z:"zet",Ž:"žet"};
       return `${names[letter] ?? letter}. ${word}.`;
